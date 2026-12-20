@@ -287,7 +287,14 @@ $("ecp").onclick=function(){copy(eTxt,$("ecpm"))};
 renderEditors();recalc();
 
 /* Borç sadeleştirme */
-var EX="sosyalden 4325,50 alışverişe ödenecek.\nsosyalden 2015 sermayeye ödenecek.\ngiderden 4745 alışverişe ödenecek.\ngiderden 60 sermayeye ödenecek.\ntatilden 1062 alışverişe ödenecek.\ntatilden 600 yakıta ödenecek.\ntatilden 210 sermayeye ödenecek.\ntatilden 40 altına ödenecek.";
+var EX="a'dan 4000 b'ye ödenecek.
+a'dan 2000 c'ye ödenecek.
+d'den 5000 b'ye ödenecek.
+d'den 1000 c'ye ödenecek.
+e'den 1000 b'ye ödenecek.
+e'den 1000 f'ye ödenecek.
+e'den 1000 c'ye ödenecek.
+e'den 1000 g'ye ödenecek..";
 var dTxt="";
 function clean(w){return low(w.replace(/['’]/g,"")).trim()}
 function stripSrc(w){return clean(w).replace(/(den|dan|ten|tan)$/,"")}

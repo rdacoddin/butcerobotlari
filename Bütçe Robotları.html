@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Bütçe Robotları</title>
+<meta name="claude:search" content="Üç Türkçe hesaplama aracı bir arada: aylık kazançtan haftalık bütçe ayrımı, ek gelirin yatırım ve birikimlere bölünmesi, hesaplar arası borç listesinin sadeleştirilmesi. Kişisel bütçe dağıtım hesaplayıcısı ve borç netleştirme aracı gibi çalışır.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#e9eeed;--card:#f7f9f8;--ink:#17252d;--mute:#5d6e75;--rule:#c4cfcd;--out:#a4412e;--in:#1d6b58;--accent:#17252d;--accent-ink:#f7f9f8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10181c;--card:#182329;--ink:#e4ecea;--mute:#8fa1a8;--rule:#2b3a41;--out:#e08a76;--in:#6cc4aa;--accent:#e4ecea;--accent-ink:#10181c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10181c;--card:#182329;--ink:#e4ecea;--mute:#8fa1a8;--rule:#2b3a41;--out:#e08a76;--in:#6cc4aa;--accent:#e4ecea;--accent-ink:#10181c;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1040px;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:clamp(26px,4.5vw,38px);line-height:1.1;margin:0 0 6px;font-weight:700;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 20px;max-width:60ch}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--rule);margin-bottom:18px;overflow-x:auto}
+.tabs a{padding:10px 14px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs a[aria-selected="true"]{color:var(--ink);border-color:var(--ink)}
+.tabs a:focus-visible,textarea:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--in);outline-offset:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:780px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:16px}
+.full{grid-column:1/-1}
+h2{font-size:16px;margin:0 0 10px;font-weight:600}
+label{display:block;font-weight:600;margin:0 0 6px}
+input[type=text]{width:100%;max-width:320px;background:transparent;color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:10px 12px;font:600 20px "Schibsted Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+textarea{width:100%;min-height:260px;resize:vertical;background:transparent;color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:12px;font:400 15px/1.7 ui-monospace,Menlo,Consolas,monospace}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{font:600 15px "Schibsted Grotesk",system-ui,sans-serif;border-radius:4px;padding:9px 16px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink)}
+button.alt{background:transparent;color:var(--ink);border-color:var(--rule)}
+.hint{color:var(--mute);font-size:14px;margin:10px 0 0}
+.empty{color:var(--mute);margin:0}
+.stat{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 12px;color:var(--mute);font-size:14px}
+.stat b{color:var(--ink)}
+.try{font-family:Arial,"Helvetica Neue","Segoe UI",system-ui,sans-serif;font-weight:400}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:8px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mute);font-size:14px}
+tr.sub td{color:var(--mute);font-size:14px}
+tr.sub td:first-child{padding-left:26px}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+.tx{display:grid;grid-template-columns:1fr auto 1fr auto;gap:8px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--rule)}
+.tx:last-child{border-bottom:0}
+.src{color:var(--out);font-weight:600}.dst{color:var(--in);font-weight:600}
+.amt{font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
+.arr{color:var(--mute)}
+.group{border-top:2px solid var(--ink);margin-top:2px}
+.ok{color:var(--in);font-weight:600}
+.err{color:var(--out);font-size:14px;margin:8px 0 0}
+details.ed{margin-top:16px;border-top:1px solid var(--rule);padding-top:12px}
+details.ed summary{cursor:pointer;font-weight:600}
+details.ed h2{margin-top:16px}
+.erow{display:grid;grid-template-columns:1fr 90px auto auto;gap:8px;align-items:center;margin-bottom:8px}
+.erow input[type=text]{max-width:none;width:100%;font:400 16px "Schibsted Grotesk",system-ui,sans-serif;padding:8px 10px}
+.erow input.bad{border-color:var(--out)}
+.erow button.x{padding:6px 12px}
+.efoot{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.etot{font-size:14px;margin:0 auto 0 0;color:var(--mute)}.etot.ok{color:var(--in);font-weight:600}.etot.err{color:var(--out)}
+.hint a{color:var(--in)}
+</style>
+</head>
+<body>
+<main>
+<h1>Bütçe robotları</h1>
+<p class="sub">Haftalık bütçeni böl, ek geliri dağıt, borç listeni sadeleştir.</p>
+<nav class="tabs" role="tablist" aria-label="Robotlar">
+  <a role="tab" id="tab-haftalik" href="#haftalik">Haftalık bütçe</a>
+  <a role="tab" id="tab-ek-gelir" href="#ek-gelir">Ek gelir</a>
+  <a role="tab" id="tab-borc" href="#borc">Borç sadeleştirme</a>
+</nav>
+
+<section id="p-haftalik" role="tabpanel" aria-labelledby="tab-haftalik">
+  <div class="panel">
+    <label for="aylik">Aylık kazanç (₺)</label>
+    <input type="text" id="aylik" inputmode="decimal" autocomplete="off" placeholder="Tutarı gir">
+    <p class="hint">Haftalık tutar, aylığın dörtte biri olarak hesaplanır.</p>
+    <div id="bstat" class="stat" style="margin-top:14px"></div>
+    <div id="bres"></div>
+    <div class="row"><button id="bcp" class="alt">Metni kopyala</button><span id="bcpm" class="hint" style="margin:0;align-self:center"></span></div>
+    <details class="ed">
+      <summary>Oranları ve kategorileri düzenle</summary>
+      <h2>Kategoriler</h2>
+      <div id="ed-weekly"></div>
+      <h2>Yatırım dağılımı</h2>
+      <p class="hint">Yatırım satırındaki tutar bu oranlarla bölünür. Ek gelir sekmesi de aynı dağılımı kullanır.</p>
+      <div id="ed-inv"></div>
+    </details>
+    <p class="hint">Varsayılan oranlar tam bölümle hesaplanır (sosyal 1/4, düzenli gider ve alışveriş 1/12, tatil 1/10, yatırım 29/60), toplam tam %100 eder. %8,3 ve %48,3 yuvarlaması toplamı %99,9 yapardı. Oranı kendin yazarsan yazdığın değer aynen kullanılır, toplam %100’den azsa kalan “Dağıtılmamış” görünür. Kuruş farkları en büyük kalanla dağıtılır.</p>
+  </div>
+</section>
+
+<section id="p-ek-gelir" role="tabpanel" aria-labelledby="tab-ek-gelir" hidden>
+  <div class="panel">
+    <label for="ek">Elime geçen ek gelir (₺)</label>
+    <input type="text" id="ek" inputmode="decimal" autocomplete="off" placeholder="Tutarı gir">
+    <p class="hint">Ticaret ya da başka bir işten gelen tutar, aşağıdaki oranlarla bölünür.</p>
+    <div id="eres" style="margin-top:14px"></div>
+    <div class="row"><button id="ecp" class="alt" hidden>Metni kopyala</button><span id="ecpm" class="hint" style="margin:0;align-self:center"></span></div>
+    <details class="ed">
+      <summary>Oranları ve kategorileri düzenle</summary>
+      <h2>Kategoriler</h2>
+      <div id="ed-extra"></div>
+      <p class="hint">Yatırım hesabı satırı, <a href="#haftalik">Haftalık bütçe</a> sekmesindeki yatırım dağılımıyla bölünür.</p>
+    </details>
+  </div>
+</section>
+
+<section id="p-borc" role="tabpanel" aria-labelledby="tab-borc" hidden>
+  <div class="grid">
+    <div class="panel">
+      <h2>Girdi</h2>
+      <textarea id="inp" spellcheck="false" aria-label="Ödeme listesi" placeholder="sosyalden 4325,50 alışverişe ödenecek.&#10;giderden 60 sermayeye ödenecek."></textarea>
+      <div class="row">
+        <button id="go">Sadeleştir</button>
+        <button id="ex" class="alt">Örnek yükle</button>
+        <button id="clr" class="alt">Temizle</button>
+      </div>
+      <p class="hint">Her satır: <b>kaynakden tutar hedefe ödenecek.</b> Ek olarak <b>Sosyal -&gt; Alışveriş 4325,50</b> biçimi de çalışır. Tutarda virgül kuruş, nokta binlik ayracıdır.</p>
+      <div id="errs"></div>
+    </div>
+    <div class="panel">
+      <h2>Sadeleşmiş liste</h2>
+      <div id="stat" class="stat"></div>
+      <div id="res"><p class="empty">Listeyi girip Sadeleştir’e bas.</p></div>
+      <div class="row"><button id="cp" class="alt" hidden>Metni kopyala</button><span id="cpm" class="hint" style="margin:0;align-self:center"></span></div>
+    </div>
+    <div class="panel full" id="chk" hidden>
+      <h2>Doğrulama</h2>
+      <div class="scroll"><table id="tbl"></table></div>
+      <p id="vmsg" class="hint"></p>
+    </div>
+  </div>
+</section>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var TRY=' <span class="try">₺</span>';
+function low(s){return s.toLocaleLowerCase("tr")}
+function cap(s){return s.charAt(0).toLocaleUpperCase("tr")+s.slice(1)}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function parseAmt(s){
+  s=s.replace(/[.,]+$/,"");
+  if(s.indexOf(",")>-1){s=s.replace(/\./g,"").replace(",",".")}
+  else if(/^\d{1,3}(\.\d{3})+$/.test(s)){s=s.replace(/\./g,"")}
+  if(!/^\d+(\.\d+)?$/.test(s))return null;
+  return Math.round(parseFloat(s)*100);
+}
+function fmt(k){return (k/100).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function fmtPlain(k){return (k/100).toFixed(2).replace(".",",")}
+function split(total,ws){
+  var W=ws.reduce(function(a,b){return a+b},0),res=[],rem=[],used=0;
+  ws.forEach(function(w,i){var p=total*w;res.push(Math.floor(p/W));rem.push({i:i,r:p%W});used+=res[i]});
+  rem.sort(function(a,b){return b.r-a.r||a.i-b.i});
+  for(var k=0;k<total-used&&k<rem.length;k++)res[rem[k].i]++;
+  return res;
+}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function copy(text,el){
+  var ok=function(){el.textContent="Kopyalandı."},no=function(){el.textContent="Kopyalanamadı, metni elle seç."};
+  try{navigator.clipboard.writeText(text).then(ok,no)}catch(e){no()}
+}
+
+/* Sekmeler */
+var TABS=["haftalik","ek-gelir","borc"];
+function show(){
+  var h=(location.hash||"").slice(1);if(TABS.indexOf(h)<0)h=TABS[0];
+  TABS.forEach(function(t){var on=t===h;$("tab-"+t).setAttribute("aria-selected",on?"true":"false");$("tab-"+t).tabIndex=on?0:-1;$("p-"+t).hidden=!on});
+}
+window.addEventListener("hashchange",show);show();
+
+/* Ayarlar */
+var DEF={weekly:[{n:"Sosyal harcamalar",w:25},{n:"Düzenli giderler",w:100/12},{n:"Tatil birikimi",w:10},{n:"Alışveriş birikimi",w:100/12},{n:"Yatırım",w:2900/60,inv:1}],inv:[{n:"Para piyasası fonu",w:45},{n:"Fiziksel altın birikimi",w:45},{n:"Dolar",w:10}],extra:[{n:"Yatırım hesabı",w:60,inv:1},{n:"Tampon birikimi",w:12},{n:"Alışveriş birikimi",w:12},{n:"Birikim",w:16}]};
+function clone(o){return JSON.parse(JSON.stringify(o))}
+var S=clone(DEF),EPS=0.0005;
+try{var rawc=ls("bk-cfg");if(rawc){var c=JSON.parse(rawc);["weekly","inv","extra"].forEach(function(k){if(Array.isArray(c[k])&&c[k].every(function(x){return x&&typeof x.n==="string"&&(typeof x.w==="number"||x.w===null)}))S[k]=c[k]})}}catch(e){}
+function save(){ls("bk-cfg",JSON.stringify(S))}
+function parseNum(s){s=s.replace(/%/g,"").trim().replace(",",".");return /^\d+(\.\d+)?$/.test(s)?parseFloat(s):null}
+function fp(w){return w.toLocaleString("tr-TR",{maximumFractionDigits:2})}
+function fin(w){return w===null?"":w.toLocaleString("tr-TR",{maximumFractionDigits:4,useGrouping:false})}
+function nm(x){return x.n.trim()||"(adsız)"}
+function check(list,label){
+  if(!list.length)return {err:label+": en az bir kategori ekle."};
+  var s=0;
+  for(var i=0;i<list.length;i++){var w=list[i].w;if(w===null||isNaN(w))return {err:label+": geçersiz oran var."};s+=w}
+  if(s>100+EPS)return {err:label+": oranların toplamı %"+fp(s)+", %100’ü aşıyor."};
+  var left=100-s;if(left<EPS)left=0;
+  return {left:left};
+}
+function alloc(total,list,ck){var ws=list.map(function(x){return x.w});if(ck.left>0)ws.push(ck.left);return split(total,ws)}
+function showErr(id,msg){var e=document.createElement("p");e.className="err";e.textContent=msg;$(id).innerHTML="";$(id).appendChild(e)}
+
+/* Haftalık bütçe */
+var bTxt="",eTxt="";
+function hrow(n,p,x,y,sub){return '<tr'+(sub?' class="sub"':'')+'><td>'+esc(n)+'</td><td>'+p+'</td><td>'+fmt(x)+'</td><td>'+fmt(y)+'</td></tr>'}
+function renderBud(){
+  var raw=$("aylik").value,m=parseAmt(raw.trim());
+  if(m===null||m<=0){$("bres").innerHTML='<p class="empty">'+(raw.trim()?"Geçerli bir aylık tutar gir.":"Aylık kazancını gir.")+'</p>';$("bstat").innerHTML="";$("bcp").hidden=true;return}
+  var ck=check(S.weekly,"Kategoriler"),ci=S.weekly.some(function(x){return x.inv})?check(S.inv,"Yatırım dağılımı"):{left:0};
+  if(ck.err||ci.err){showErr("bres",ck.err||ci.err);$("bstat").innerHTML="";$("bcp").hidden=true;return}
+  var wk=Math.round(m/4),a=alloc(wk,S.weekly,ck),b=alloc(m,S.weekly,ck),n=S.weekly.length;
+  var h='<div class="scroll"><table><thead><tr><th>Kalem</th><th>Oran</th><th>Haftalık'+TRY+'</th><th>Aylık'+TRY+'</th></tr></thead><tbody>';
+  var t=["Haftalık "+fmtPlain(wk)+" ₺ | Aylık "+fmtPlain(m)+" ₺"];
+  function line(l,x,y,ind){t.push(ind+l+": haftalık "+fmtPlain(x)+" ₺, aylık "+fmtPlain(y)+" ₺")}
+  S.weekly.forEach(function(x,i){
+    h+=hrow(nm(x),"%"+fp(x.w),a[i],b[i],false);line(nm(x),a[i],b[i],"");
+    if(x.inv){
+      var ai=alloc(a[i],S.inv,ci),bi=alloc(b[i],S.inv,ci),k=S.inv.length;
+      S.inv.forEach(function(s,j){h+=hrow(nm(s),"yatırımın %"+fp(s.w),ai[j],bi[j],true);line(nm(s),ai[j],bi[j],"  ")});
+      if(ci.left>0){h+=hrow("Dağıtılmamış","yatırımın %"+fp(ci.left),ai[k],bi[k],true);line("Dağıtılmamış",ai[k],bi[k],"  ")}
+    }
+  });
+  if(ck.left>0){h+=hrow("Dağıtılmamış","%"+fp(ck.left),a[n],b[n],false);line("Dağıtılmamış",a[n],b[n],"")}
+  h+='<tr class="tot"><td>Toplam</td><td>%100</td><td>'+fmt(wk)+"</td><td>"+fmt(m)+"</td></tr></tbody></table></div>";
+  $("bres").innerHTML=h;
+  $("bstat").innerHTML="<span>Haftalık: <b>"+fmt(wk)+TRY+"</b></span><span>Aylık: <b>"+fmt(m)+TRY+"</b></span>";
+  bTxt=t.join("\n");$("bcp").hidden=false;$("bcpm").textContent="";
+}
+
+/* Ek gelir */
+function renderEk(){
+  var x=parseAmt($("ek").value.trim());
+  if(x===null||x<=0){$("eres").innerHTML='<p class="empty">Gelen tutarı gir.</p>';$("ecp").hidden=true;return}
+  var ck=check(S.extra,"Kategoriler"),ci=S.extra.some(function(q){return q.inv})?check(S.inv,"Yatırım dağılımı"):{left:0};
+  if(ck.err||ci.err){showErr("eres",ck.err||ci.err);$("ecp").hidden=true;return}
+  var s=alloc(x,S.extra,ck),n=S.extra.length;
+  var h='<div class="scroll"><table><thead><tr><th>Kalem</th><th>Oran</th><th>Tutar'+TRY+'</th></tr></thead><tbody>',t=["Ek gelir "+fmtPlain(x)+" ₺"];
+  function er(lab,p,v,sub){h+='<tr'+(sub?' class="sub"':'')+'><td>'+esc(lab)+"</td><td>"+p+"</td><td>"+fmt(v)+"</td></tr>";t.push((sub?"  ":"")+lab+": "+fmtPlain(v)+" ₺")}
+  S.extra.forEach(function(it,i){
+    er(nm(it),"%"+fp(it.w),s[i],false);
+    if(it.inv){
+      var si=alloc(s[i],S.inv,ci),k=S.inv.length;
+      S.inv.forEach(function(q,j){er(nm(q),"%"+fp(it.w*q.w/100)+" (yatırımın %"+fp(q.w)+")",si[j],true)});
+      if(ci.left>0)er("Dağıtılmamış","%"+fp(it.w*ci.left/100)+" (yatırımın %"+fp(ci.left)+")",si[k],true);
+    }
+  });
+  if(ck.left>0)er("Dağıtılmamış","%"+fp(ck.left),s[n],false);
+  h+='<tr class="tot"><td>Toplam</td><td>%100</td><td>'+fmt(x)+"</td></tr></tbody></table></div>";
+  $("eres").innerHTML=h;eTxt=t.join("\n");$("ecp").hidden=false;$("ecpm").textContent="";
+}
+
+/* Oran ve kategori düzenleyici */
+var ED={weekly:"ed-weekly",inv:"ed-inv",extra:"ed-extra"},TOT={};
+function recalc(){renderBud();renderEk()}
+function updTot(k){
+  var el=TOT[k],s=0,bad=false,msg,cls;
+  S[k].forEach(function(x){if(x.w===null||isNaN(x.w))bad=true;else s+=x.w});
+  if(bad){msg="Geçersiz oran var.";cls="err"}
+  else if(s>100+EPS){msg="Toplam %"+fp(s)+", %100’ü aşıyor.";cls="err"}
+  else if(100-s<EPS){msg="Toplam %100";cls="ok"}
+  else{msg="Toplam %"+fp(s)+". Kalan %"+fp(100-s)+" “Dağıtılmamış” olarak gösterilir.";cls=""}
+  el.textContent=msg;el.className="etot "+cls;
+}
+function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
+function renderEditor(k){
+  var box=$(ED[k]);box.innerHTML="";
+  S[k].forEach(function(x,i){
+    var r=mk("div","erow"),a=mk("input","nm"),b=mk("input"),d=mk("button","alt x","×");
+    a.type="text";a.value=x.n;a.placeholder="Kategori adı";a.setAttribute("aria-label","Kategori adı");
+    a.oninput=function(){x.n=a.value;save();recalc()};
+    b.type="text";b.inputMode="decimal";b.value=fin(x.w);b.setAttribute("aria-label","Oran, yüzde");
+    b.oninput=function(){var v=parseNum(b.value);x.w=v;b.classList.toggle("bad",v===null);updTot(k);save();recalc()};
+    d.setAttribute("aria-label","Kategoriyi kaldır");
+    d.onclick=function(){S[k].splice(i,1);save();renderEditors();recalc()};
+    r.appendChild(a);r.appendChild(b);r.appendChild(mk("span","","%"));r.appendChild(d);box.appendChild(r);
+  });
+  var f=mk("div","efoot"),tot=mk("span","etot"),add=mk("button","alt","Kategori ekle"),rs=mk("button","alt","Varsayılana dön");
+  TOT[k]=tot;
+  add.onclick=function(){S[k].push({n:"",w:0});save();renderEditors();recalc();var q=$(ED[k]).querySelectorAll(".erow input.nm");if(q.length)q[q.length-1].focus()};
+  rs.onclick=function(){
+    if(rs.dataset.s!=="1"){rs.dataset.s="1";rs.textContent="Emin misin? Tekrar bas";setTimeout(function(){rs.dataset.s="";rs.textContent="Varsayılana dön"},3000);return}
+    S[k]=clone(DEF[k]);save();renderEditors();recalc();
+  };
+  f.appendChild(tot);f.appendChild(add);f.appendChild(rs);box.appendChild(f);updTot(k);
+}
+function renderEditors(){Object.keys(ED).forEach(renderEditor)}
+
+$("aylik").addEventListener("input",renderBud);
+$("ek").addEventListener("input",renderEk);
+$("bcp").onclick=function(){copy(bTxt,$("bcpm"))};
+$("ecp").onclick=function(){copy(eTxt,$("ecpm"))};
+renderEditors();recalc();
+
+/* Borç sadeleştirme */
+var EX="sosyalden 4325,50 alışverişe ödenecek.\nsosyalden 2015 sermayeye ödenecek.\ngiderden 4745 alışverişe ödenecek.\ngiderden 60 sermayeye ödenecek.\ntatilden 1062 alışverişe ödenecek.\ntatilden 600 yakıta ödenecek.\ntatilden 210 sermayeye ödenecek.\ntatilden 40 altına ödenecek.";
+var dTxt="";
+function clean(w){return low(w.replace(/['’]/g,"")).trim()}
+function stripSrc(w){return clean(w).replace(/(den|dan|ten|tan)$/,"")}
+function stripDst(w){return clean(w).replace(/(ye|ya|e|a)$/,"")}
+function lastVowel(w){var m=w.match(/[aeıioöuü](?=[^aeıioöuü]*$)/);return m?m[0]:"e"}
+function abl(w){var b=/[aıou]/.test(lastVowel(w)),hard=/[çfhkpsşt]$/.test(w);return w+(hard?"t":"d")+(b?"an":"en")}
+function dat(w){var b=/[aıou]/.test(lastVowel(w)),v=/[aeıioöuü]$/.test(w);return w+(v?"y":"")+(b?"a":"e")}
+function parse(text){
+  var items=[],errs=[];
+  text.split(/\n/).forEach(function(line,i){
+    var t=line.trim();
+    if(!t||/^[\/\-=_*\s]+$/.test(t))return;
+    var m=t.match(/^(.+?)\s*(?:->|→|>)\s*(.+?)\s*[:=]?\s*(\d[\d.,]*)\s*(?:₺|tl|lira)?\.?\s*$/i);
+    if(m){var a=parseAmt(m[3]);if(a!==null){items.push({s:clean(m[1]),d:clean(m[2]),a:a});return}}
+    m=t.match(/^(\S+)\s+(\d[\d.,]*)\s*(?:₺|tl|lira)?\s+(\S+)(?:\s+öde\S*)?\s*\.?\s*$/i);
+    if(m&&/(den|dan|ten|tan)$/i.test(clean(m[1]))){var a2=parseAmt(m[2]);if(a2!==null){items.push({s:stripSrc(m[1]),d:stripDst(m[3]),a:a2});return}}
+    errs.push("Satır "+(i+1)+" anlaşılamadı: "+t);
+  });
+  return {items:items,errs:errs};
+}
+function solve(items){
+  var out={},inn={},names=[];
+  function seen(n){if(names.indexOf(n)<0){names.push(n);out[n]=0;inn[n]=0}}
+  items.forEach(function(x){seen(x.s);seen(x.d);out[x.s]+=x.a;inn[x.d]+=x.a});
+  var deb=[],cre=[];
+  names.forEach(function(n){var net=out[n]-inn[n];if(net>0)deb.push({n:n,v:net});else if(net<0)cre.push({n:n,v:-net})});
+  deb.sort(function(a,b){return b.v-a.v});cre.sort(function(a,b){return b.v-a.v});
+  var res=[],i=0,j=0;
+  while(i<deb.length&&j<cre.length){
+    var x=Math.min(deb[i].v,cre[j].v);
+    res.push({s:deb[i].n,d:cre[j].n,a:x});
+    deb[i].v-=x;cre[j].v-=x;
+    if(deb[i].v===0)i++;
+    if(cre[j].v===0)j++;
+  }
+  return {res:res,names:names,out:out,inn:inn};
+}
+function runDebt(){
+  var p=parse($("inp").value),eb=$("errs");
+  eb.innerHTML="";
+  p.errs.forEach(function(e){var d=document.createElement("p");d.className="err";d.textContent=e;eb.appendChild(d)});
+  if(!p.items.length){$("res").innerHTML='<p class="empty">Geçerli satır bulunamadı.</p>';$("stat").innerHTML="";$("chk").hidden=true;$("cp").hidden=true;return}
+  var r=solve(p.items);
+  var res=r.res.slice().sort(function(a,b){return a.s<b.s?-1:a.s>b.s?1:b.a-a.a});
+  var html="",txt=[],prev=null;
+  res.forEach(function(x){
+    var newG=prev!==null&&prev!==x.s;
+    if(newG)txt.push("/////");
+    html+='<div class="tx'+(newG?' group':'')+'"><span class="src"></span><span class="arr">→</span><span class="dst"></span><span class="amt"></span></div>';
+    txt.push(abl(x.s)+" "+fmtPlain(x.a)+" "+dat(x.d)+" ödenecek.");
+    prev=x.s;
+  });
+  if(res.length)txt.push("/////");
+  $("res").innerHTML=html||'<p class="empty">Tüm hesaplar zaten dengede, ödeme gerekmiyor.</p>';
+  var rows=$("res").querySelectorAll(".tx");
+  res.forEach(function(x,k){var c=rows[k].children;c[0].textContent=cap(x.s);c[2].textContent=cap(x.d);c[3].innerHTML=fmt(x.a)+TRY});
+  var tot=p.items.reduce(function(s,x){return s+x.a},0);
+  $("stat").innerHTML="<span>Önce: <b>"+p.items.length+"</b> işlem</span><span>Sonra: <b>"+res.length+"</b> işlem</span><span>Toplam akış: <b>"+fmt(tot)+TRY+"</b></span>";
+  dTxt=txt.join("\n");$("cp").hidden=!res.length;$("cpm").textContent="";
+  var after={};r.names.forEach(function(n){after[n]=0});
+  res.forEach(function(x){after[x.s]+=x.a;after[x.d]-=x.a});
+  var allOk=true;
+  var t='<thead><tr><th>Hesap</th><th>Çıkan</th><th>Giren</th><th>Net (önce)</th><th>Net (sonra)</th><th></th></tr></thead><tbody>';
+  r.names.forEach(function(n){
+    var net=r.out[n]-r.inn[n],ok=net===after[n];if(!ok)allOk=false;
+    t+="<tr><td>"+esc(cap(n))+"</td><td>"+fmt(r.out[n])+"</td><td>"+fmt(r.inn[n])+"</td><td>"+fmt(net)+"</td><td>"+fmt(after[n])+'</td><td class="ok">'+(ok?"✓":"✗")+"</td></tr>";
+  });
+  $("tbl").innerHTML=t+"</tbody>";
+  $("vmsg").textContent=allOk?"Her hesabın net bakiyesi korundu. Toplam çıkış ve toplam giriş eşit.":"Bir hesapta fark var, girdiyi kontrol et.";
+  $("chk").hidden=false;
+}
+$("go").onclick=runDebt;
+$("ex").onclick=function(){$("inp").value=EX;runDebt()};
+$("clr").onclick=function(){$("inp").value="";$("errs").innerHTML="";$("res").innerHTML='<p class="empty">Listeyi girip Sadeleştir’e bas.</p>';$("stat").innerHTML="";$("chk").hidden=true;$("cp").hidden=true};
+$("cp").onclick=function(){copy(dTxt,$("cpm"))};
+})();
+</script>
+</body>
+</html>

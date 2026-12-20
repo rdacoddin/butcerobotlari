@@ -287,14 +287,7 @@ $("ecp").onclick=function(){copy(eTxt,$("ecpm"))};
 renderEditors();recalc();
 
 /* Borç sadeleştirme */
-var EX="a'dan 4000 b'ye ödenecek.
-a'dan 2000 c'ye ödenecek.
-d'den 5000 b'ye ödenecek.
-d'den 1000 c'ye ödenecek.
-e'den 1000 b'ye ödenecek.
-e'den 1000 f'ye ödenecek.
-e'den 1000 c'ye ödenecek.
-e'den 1000 g'ye ödenecek..";
+var EX="A'dan 5000 B'ye ödenecek.\nB'den 2000 C'ye ödenecek.\nC'den 3000 A'ya ödenecek.\nD'den 10000 C'ye ödenecek.";
 var dTxt="";
 function clean(w){return low(w.replace(/['’]/g,"")).trim()}
 function stripSrc(w){return clean(w).replace(/(den|dan|ten|tan)$/,"")}
